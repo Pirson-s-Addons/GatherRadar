@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Version: 1.08
+## Version: 1.09
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\GatherRadar\img\logo_gr
 ## Title: |cffd597ffGatherRadar|r
@@ -133,6 +133,7 @@ Data/ImportHerb.lua
 Data/ImportOre.lua
 Data/ImportTreasure.lua
 Data/ImportFish.lua
+Data/ImportLearned.lua
 Core/Nodes.lua
 Core/Database.lua
 Core/GatherRadar.lua
