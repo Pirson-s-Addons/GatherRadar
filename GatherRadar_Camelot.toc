@@ -1,5 +1,5 @@
-## Interface: 16001
-## Version: 1.09
+## Interface: 16001, 16002
+## Version: 1.10
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\GatherRadar\img\logo_gr
 ## Title: |cffd597ffGatherRadar|r
