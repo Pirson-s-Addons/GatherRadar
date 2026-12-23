@@ -23,8 +23,9 @@ ns.live = {}
 local function LiveKey(kind, map, coord) return kind .. map .. ":" .. coord end
 
 function ns.IsLive(kind, map, coord)
+    if not next(ns.live) then return false end -- lo normal, y se llama por cada pin
     local t = ns.live[LiveKey(kind, map, coord)]
-    return t and GetTime() - t < LIVE
+    return t ~= nil and GetTime() - t < LIVE
 end
 
 function ns.MarkLive(kind, map, coord) ns.live[LiveKey(kind, map, coord)] = GetTime() end

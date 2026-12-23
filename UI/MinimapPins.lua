@@ -9,18 +9,23 @@ local L = ns.L
 -- Lo recordado sale como un aro hueco de ese color: si el nodo esta, el punto
 -- del juego se ve dentro; si el aro esta vacio, ya no esta. Lo que avisa el
 -- grupo (Core/Scanner.lua) sale con el icono de lo que da, mas grande y con
--- brillo. Un nodo nuevo late unos segundos.
+-- brillo.
 -- Los pines dejan pasar el raton: debajo esta el punto del juego y su tooltip.
 --
 -- Se recolocan solo si te mueves, giras o cambia el zoom, o cada LIVE_EVERY
 -- segundos (lo visto deja de estarlo).
 -- ponytail: solo los nodos del mapa en el que estas; en el borde entre dos
 -- zonas no salen los de la vecina.
+--
+-- Una zona tiene mas de mil nodos y esto corre 20 veces por segundo: sus
+-- posiciones se guardan ya decodificadas (cache) y cada pin solo se vuelve a
+-- pintar si cambia de nodo o de estado. ns.RefreshPins tira las dos cosas y la
+-- llama todo lo que toca nodos (ns.NodesChanged) u opciones; el cambio de
+-- habilidad sube ns.pinStyle (Core/Nodes.lua).
 
 local INTERVAL = 0.05
 local LIVE_EVERY = 0.5
 local MAX_PINS = 150
-local FLASH = 3 -- segundos que late un nodo nuevo
 local MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local HOLLOW = "Interface\\AddOns\\GatherRadar\\img\\ring_gr" -- aro blanco con borde oscuro
 local HOLLOW_SCALE = 1.6 -- el hueco tiene que dejar ver el punto del juego
@@ -30,14 +35,7 @@ local pins, used = {}, 0
 local elapsedSum, liveSum = 0, 0
 local dirty = true
 local last = {}
-local flash = {} -- [clave] = hasta cuando late
-
-local function Key(kind, map, coord) return kind .. map .. ":" .. coord end
-
-function ns.OnNewNode(kind, map, coord)
-    flash[Key(kind, map, coord)] = GetTime() + FLASH
-    dirty = true
-end
+local cache = {} -- [tipo] = { map = mapa, x, y (yardas desde la esquina), coord, id, ... }
 
 -- Nombre, habilidad que pide (en su color) y una linea gris opcional
 function ns.NodeTooltip(owner, id, note)
@@ -63,13 +61,6 @@ local function NewPin()
     pin.glow:SetTexture("Interface\\Cooldown\\star4")
     pin.glow:SetBlendMode("ADD")
     pin.glow:SetPoint("CENTER")
-    pin.pulse = pin.glow:CreateAnimationGroup()
-    pin.pulse:SetLooping("BOUNCE")
-    local fade = pin.pulse:CreateAnimation("Alpha")
-    fade:SetFromAlpha(0.2)
-    fade:SetToAlpha(1)
-    fade:SetDuration(0.4)
-
     ns.AddPinArt(pin)
     pin.hollow = pin:CreateTexture(nil, "ARTWORK")
     pin.hollow:SetTexture(HOLLOW)
@@ -132,33 +123,53 @@ function ns.RingColor(id)
     return 1, 1, 1
 end
 
-local function Place(kind, map, coord, id, px, py, live)
-    if used >= MAX_PINS then return end
-    used = used + 1
-    local pin = pins[used] or NewPin()
-    pins[used] = pin
+-- Aspecto de un pin: que nodo es, si esta ahora y las opciones
+local function Style(pin, kind, map, coord, id, live)
     local size = ns.db.minimapSize * (live and LIVE_SCALE or 1)
-    pin.id = id
+    pin.kind, pin.map, pin.coord, pin.id, pin.live, pin.style = kind, map, coord, id, live, ns.pinStyle
     pin.glow:SetSize(size * 2.2, size * 2.2)
-    ns.SetPinArt(pin, id, size) -- el aro cambia de color al subir habilidad
-    pin.kind, pin.map, pin.coord = kind, map, coord
+    pin.glow:SetShown(live)
+    ns.SetPinArt(pin, id, size)
     pin:SetAlpha(live and 1 or ns.db.rememberedAlpha)
     -- Recordado: solo el aro hueco; lo que esta ahora: icono entero
-    pin.icon:SetShown(live or false)
-    pin.ring:SetShown(live or false)
+    pin.icon:SetShown(live)
+    pin.ring:SetShown(live)
     pin.hollow:SetShown(not live)
     if not live then
         pin.hollow:SetSize(size * HOLLOW_SCALE, size * HOLLOW_SCALE)
         pin.hollow:SetVertexColor(ns.RingColor(id))
     end
-    local until_ = flash[Key(kind, map, coord)]
-    local flashing = until_ and until_ > GetTime()
-    pin.glow:SetShown(flashing or live or false) -- lo que esta ahora brilla; lo nuevo, ademas, late
-    if flashing and not pin.pulse:IsPlaying() then pin.pulse:Play() end
-    if not flashing and pin.pulse:IsPlaying() then pin.pulse:Stop() end
-    pin:ClearAllPoints()
+end
+
+local function Place(kind, map, coord, id, px, py, live)
+    if used >= MAX_PINS then return end
+    used = used + 1
+    local pin = pins[used] or NewPin()
+    pins[used] = pin
+    if pin.style ~= ns.pinStyle or pin.coord ~= coord or pin.id ~= id or pin.live ~= live
+        or pin.kind ~= kind or pin.map ~= map then
+        Style(pin, kind, map, coord, id, live)
+    end
     pin:SetPoint("CENTER", Minimap, "CENTER", px, py)
-    pin:Show()
+    if not pin.placed then
+        pin.placed = true
+        pin:Show()
+    end
+end
+
+-- Nodos de ese tipo en ese mapa, de cuatro en cuatro: x, y, coord, id
+local function Positions(kind, map, w, h)
+    local list = cache[kind]
+    if not list or list.map ~= map then
+        list = { map = map }
+        cache[kind] = list
+        ns.EachNode(kind, map, function(coord, id)
+            local x, y = ns.Decode(coord)
+            local n = #list
+            list[n + 1], list[n + 2], list[n + 3], list[n + 4] = x * w, y * h, coord, id
+        end)
+    end
+    return list
 end
 
 local function Update()
@@ -173,21 +184,31 @@ local function Update()
         local f = rotate and ns.Facing() or 0
         local cos, sin = math.cos(-f), math.sin(-f)
         local scale = half / radius
+        x, y = x * w, y * h
         for _, kind in ipairs(ns.KIND_ORDER) do
             if ns.KindShown(kind) and ns.HasProfession(kind) then
-                ns.EachNode(kind, map, function(coord, id)
-                    local nx, ny = ns.Decode(coord)
-                    local east, north = (nx - x) * w, (y - ny) * h
-                    if rotate then east, north = east * cos - north * sin, east * sin + north * cos end
-                    local mx, my = east * scale, north * scale
-                    if mx * mx + my * my <= limit then
-                        Place(kind, map, coord, id, mx, my, ns.IsLive(kind, map, coord))
+                local list = Positions(kind, map, w, h)
+                for i = 1, #list, 4 do
+                    -- Primero el cuadrado: descarta casi todos sin mas cuentas
+                    local east, north = list[i] - x, y - list[i + 1]
+                    if east < radius and east > -radius and north < radius and north > -radius then
+                        if rotate then east, north = east * cos - north * sin, east * sin + north * cos end
+                        local mx, my = east * scale, north * scale
+                        if mx * mx + my * my <= limit then
+                            local coord = list[i + 2]
+                            Place(kind, map, coord, list[i + 3], mx, my, ns.IsLive(kind, map, coord))
+                        end
                     end
-                end)
+                end
             end
         end
     end
-    for i = used + 1, #pins do pins[i]:Hide() end
+    for i = used + 1, #pins do
+        if pins[i].placed then
+            pins[i].placed = false
+            pins[i]:Hide()
+        end
+    end
 end
 
 -- Cada frame desde Core/GatherRadar.lua
@@ -208,6 +229,8 @@ end
 
 -- Tras cambiar nodos u opciones: minimapa y mapa del mundo
 function ns.RefreshPins()
+    wipe(cache)
+    ns.pinStyle = ns.pinStyle + 1
     dirty = true
     if ns.RefreshWorldMap then ns.RefreshWorldMap() end
 end

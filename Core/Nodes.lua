@@ -218,23 +218,26 @@ end
 -- ==========================================
 -- HABILIDAD
 -- ==========================================
-local skills, skillsRead = {}, 0
+local skills, readAt = {}, {}
+ns.pinStyle = 0 -- sube cuando hay que volver a pintar los pines del minimapa
 
+local function ReadRank(line)
+    local info = line and C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(line)
+    local rank = info and not issecretvalue(info) and info.rank
+    if not rank or issecretvalue(rank) or rank <= 0 then return false end
+    local bonus = info.modifier
+    if issecretvalue(bonus) then bonus = 0 end
+    return rank + (bonus or 0)
+end
+
+-- Se relee cada 2 segundos; si cambia, los aros cambian de color
 local function Skill(kind)
-    if GetTime() - skillsRead > 2 then
-        wipe(skills)
-        skillsRead = GetTime()
-    end
-    if skills[kind] == nil then
-        local line = KINDS[kind].skill
-        local info = line and C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(line)
-        local rank = info and not issecretvalue(info) and info.rank
-        if rank and not issecretvalue(rank) and rank > 0 then
-            local bonus = info.modifier
-            if issecretvalue(bonus) then bonus = 0 end
-            skills[kind] = rank + (bonus or 0)
-        else
-            skills[kind] = false
+    if not readAt[kind] or GetTime() - readAt[kind] > 2 then
+        readAt[kind] = GetTime()
+        local rank = ReadRank(KINDS[kind].skill)
+        if rank ~= skills[kind] then
+            skills[kind] = rank
+            ns.pinStyle = ns.pinStyle + 1
         end
     end
     return skills[kind]
