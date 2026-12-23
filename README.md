@@ -28,13 +28,15 @@
 
 **GatherRadar** turns Find Herbs, Find Minerals, Find Treasure and Find Fish into a real gathering radar. Every saved node near you shows on the minimap as a **hollow ring** colored by your chance of a skill-up, for the professions you know: if the node is there, the tracking dot shows inside the ring. What your party finds shows with the **icon of what it gives** (Peacebloom, Copper Ore, a chest...), bigger and glowing. Every node you gather is **remembered** on the **world map**, so you can plan your farming route at a glance.
 
+Works in **WoW Forever**, **Classic Era**, **Burning Crusade Classic** and **Mists of Pandaria Classic**, each with its own nodes, skill levels and known positions.
+
 ## Features
 
 - **Minimap rings**: every saved herb, vein, chest and fishing pool around you, colored like the profession window (orange, yellow, green, gray; red if your skill is too low). What your party finds shows with its real item icon.
 - **Remembers every node**: the ones you gather (exact position) and the ones your party finds, to find them later on the world map.
 - **World map pins** for every saved node of the zone. Shift + right-click a pin to delete it.
 - **No duplicates**: two nodes of the same kind closer than 15 yards (you choose) are the same place and only one is kept.
-- **Known nodes included**: one click imports the WoW Forever herbs, ore and treasure (Wowhead data from GatherMate2_Data) and fishing pools you are missing, the kinds you choose, no other addon needed. Your own nodes are never replaced.
+- **Known nodes included**: one click imports the herbs, ore, treasure and fishing pools of your game version that you are missing, the kinds you choose, no other addon needed. Your own nodes are never replaced. They come in a second folder, `GatherRadar_Data`, that uses no memory until you press the button.
 - **Map filter**: a round button on the world map chooses which kinds (herbs, ore, treasure, fishing pools) are shown on the minimap and the world map. The arrow follows it too.
 - **3D arrow to the nearest node** with its name and distance, preferring what is here now. It skips the node you just passed for 5 minutes. Turn it on or off from the world map button.
 - **Party sharing**: group members with GatherRadar see the nodes you find, and you see theirs, live.
@@ -45,14 +47,14 @@
 ## Usage
 
 - Turn on **Find Herbs**, **Find Minerals**, **Find Treasure** or **Find Fish** in the minimap tracking menu. GatherRadar does the rest.
-- `/gr` opens the settings. `/gr session` shows the session panel, `/gr arrow` the arrow, `/gr import` imports the Wowhead nodes.
+- `/gr` opens the settings. `/gr session` shows the session panel, `/gr arrow` the arrow, `/gr import` imports the known nodes.
 - **Options → AddOns → GatherRadar → General**: what to show and where, the radar and the icon sizes.
 - **Options → AddOns → GatherRadar → Data**: saved nodes, duplicates, import (choose the kinds), delete and forget everything.
 
 ## Installation
 
 1. Download the zip from [CurseForge](https://www.curseforge.com/wow/addons/gather-radar) or the [latest release](https://github.com/Pirson-s-Addons/GatherRadar/releases/latest).
-2. Extract the `GatherRadar` folder into `World of Warcraft/_forever_/Interface/AddOns/`.
+2. Extract the `GatherRadar` and `GatherRadar_Data` folders into `Interface/AddOns/` of your game version: `_forever_`, `_classic_era_`, `_anniversary_` (Burning Crusade) or `_classic_` (Mists), inside `World of Warcraft`.
 3. Restart WoW and enable the addon.
 
 ## Notes
@@ -60,6 +62,8 @@
 - Addons cannot ask the game where nodes are, and since Blizzard's API changes they cannot read the minimap at all (the tracking dot's name is secret, even under your own mouse). A remembered node is only a ring: an empty ring means someone may have gathered it.
 - Fishing pools come from the import and your party only (fishing loot comes from the bobber, not the pool, and the minimap cannot be read).
 - Nodes new to WoW Forever (Cold Iron Deposit, Dreamroot...) are recognized in English; in other languages their name is learned the first time you gather them. Herbs with an extra word in their name (Wilted Peacebloom) count as the herb.
+- In Mists of Pandaria Classic the Cataclysm zones have few known nodes, and ore, treasure and fishing pools from Northrend on show their English name until you gather them.
+- Known nodes: WoW Forever, Wowhead data from GatherMate2_Data; Classic Era, [VMaNGOS](https://github.com/vmangos/core); Burning Crusade, [CMaNGOS](https://github.com/cmangos/tbc-db); Mists, [pandaria_5.4.8](https://github.com/alexkulya/pandaria_5.4.8). Generated with `tools/node_positions.py`.
 
 ## For addon authors
 
