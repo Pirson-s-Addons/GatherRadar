@@ -1,10 +1,8 @@
-local ADDON_NAME, ns = ...
-
 -- Generado por _project/tools/gatherradar_fish.py: bancos de peces de AzerothCore
 -- (gameobject tipo 25) pasados a mapas de Forever con UiMapAssignment.
 -- [mapa][coordenada] = nodo, como GatherMate2.
-ns.IMPORT_DATA = ns.IMPORT_DATA or {}
-ns.IMPORT_DATA.fish = {
+GatherRadarImportData = GatherRadarImportData or {}
+GatherRadarImportData.fish = {
 	[1411] = {
 		[3349797200] = 103,
 		[3429793500] = 107,

@@ -2,7 +2,7 @@
 -- minimapa (con el icono de lo que dan) y en el mapa del mundo. Recuerda donde
 -- estaba cada nodo (lo que recoges y lo que ve en el minimapa), comparte con el
 -- grupo, guia con una flecha al mas cercano y lleva la cuenta de la sesion.
--- Importa GatherMate2_Data si el jugador lo tiene, sin duplicar.
+-- Importa los nodos conocidos (addon GatherRadar_Data), sin duplicar.
 --
 -- Valores secretos: posicion, orientacion y rastreo se comprueban con
 -- issecretvalue antes de usarlos (dentro de instancias pueden serlo).

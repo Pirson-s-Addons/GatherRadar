@@ -1,7 +1,5 @@
-local ADDON_NAME, ns = ...
-
 -- Nodos descubiertos en el juego que no estan en los datos de Wowhead.
--- Se suman a ns.IMPORT_DATA (no se pisa nada). Va despues de Import*.lua.
+-- Se suman a GatherRadarImportData (no se pisa nada). Va despues de los demas.
 local EXTRA = {
 	herb = {
 		[1440] = {
@@ -71,10 +69,10 @@ local EXTRA = {
 	},
 }
 
-ns.IMPORT_DATA = ns.IMPORT_DATA or {}
+GatherRadarImportData = GatherRadarImportData or {}
 for kind, maps in pairs(EXTRA) do
-    local data = ns.IMPORT_DATA[kind] or {}
-    ns.IMPORT_DATA[kind] = data
+    local data = GatherRadarImportData[kind] or {}
+    GatherRadarImportData[kind] = data
     for map, nodes in pairs(maps) do
         local zone = data[map] or {}
         data[map] = zone

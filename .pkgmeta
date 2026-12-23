@@ -4,5 +4,8 @@ manual-changelog:
   filename: CHANGELOG.md
   markup-type: markdown
 
+move-folders:
+  GatherRadar/GatherRadar_Data: GatherRadar_Data
+
 optional-dependencies:
   - profession-reagents

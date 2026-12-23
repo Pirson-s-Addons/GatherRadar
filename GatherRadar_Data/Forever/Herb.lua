@@ -1,9 +1,7 @@
-local ADDON_NAME, ns = ...
-
 -- Generado por _project/tools/gatherradar_data.lua desde GatherMate2_Data/Forever
 -- (datos de Wowhead): [mapa][coordenada] = nodo, como GatherMate2.
-ns.IMPORT_DATA = ns.IMPORT_DATA or {}
-ns.IMPORT_DATA.herb = {
+GatherRadarImportData = GatherRadarImportData or {}
+GatherRadarImportData.herb = {
 	[1411] = {
 		[3570284000] = 401,
 		[3570285000] = 401,
