@@ -1,0 +1,15 @@
+## Interface: 20505, 20506
+## Version: 1.10
+## Author: Pirson
+## IconTexture: Interface\AddOns\GatherRadar\img\logo_gr
+## Title: |cffd597ffGatherRadar|r Data
+## Notes: The known nodes that GatherRadar's Import button adds. Only loaded when you press it.
+## Notes-esES: Los nodos conocidos que añade el botón Importar de GatherRadar. Solo se carga al pulsarlo.
+## Notes-esMX: Los nodos conocidos que añade el botón Importar de GatherRadar. Solo se carga al pulsarlo.
+## Category: Professions
+## Group: GatherRadar
+## Dependencies: GatherRadar
+## LoadOnDemand: 1
+## X-License: MIT
+
+TBC.lua
