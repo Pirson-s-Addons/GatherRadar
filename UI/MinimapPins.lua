@@ -43,10 +43,7 @@ function ns.NodeTooltip(owner, id, note)
     GameTooltip:AddLine(ns.NodeName(id))
     local need, _, color = ns.Difficulty(id)
     if need then
-        local kind = ns.KindOf(id)
-        local info = C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID(ns.KINDS[kind].skill)
-        local prof = info and not issecretvalue(info) and info.name or L["KIND_" .. kind:upper()]
-        GameTooltip:AddLine(ITEM_MIN_SKILL:format(prof, need), color:GetRGB())
+        GameTooltip:AddLine(ITEM_MIN_SKILL:format(ns.SkillName(ns.KindOf(id)), need), color:GetRGB())
     end
     if note then GameTooltip:AddLine(note, 0.8, 0.8, 0.8, true) end
     GameTooltip:Show()

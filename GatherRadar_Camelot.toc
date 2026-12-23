@@ -130,6 +130,7 @@ Locales/viVN.lua
 Locales/csCZ.lua
 Data/NodeNames.lua
 Core/Nodes.lua
+Data/NodesForever.lua
 Core/Database.lua
 Core/GatherRadar.lua
 Core/Scanner.lua

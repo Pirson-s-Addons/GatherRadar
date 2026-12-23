@@ -25,6 +25,17 @@ local function SpellIcon(id)
     return GetSpellTexture(id)
 end
 
+local function Knows(id)
+    if IsPlayerSpell then return IsPlayerSpell(id) end
+    return C_SpellBook.IsSpellKnown(id)
+end
+
+-- Classic Era: solo hay un rastreo a la vez y se sabe cual por su icono
+local function IsTrackingIcon(id)
+    local icon = GetTrackingTexture and GetTrackingTexture()
+    return icon ~= nil and icon == SpellIcon(id)
+end
+
 -- Nombres de los rastreos activos del minimapa; nil si son secretos
 local function ActiveTracking()
     local active = {}
@@ -46,8 +57,8 @@ local function State()
     local need, first
     for _, kind in ipairs(ns.KIND_ORDER) do
         local id = ns.KINDS[kind].finder
-        if IsPlayerSpell(id) then
-            local on = active[SpellName(id)]
+        if Knows(id) then
+            local on = active[SpellName(id)] or IsTrackingIcon(id)
                 or (C_UnitAuras and C_UnitAuras.GetPlayerAuraBySpellID and C_UnitAuras.GetPlayerAuraBySpellID(id))
             if on then
                 ns.db.lastFinder = id
@@ -62,7 +73,7 @@ local function State()
     end
     if not need then return nil, false end
     local last = ns.db.lastFinder
-    return (last and IsPlayerSpell(last)) and last or first, true
+    return (last and Knows(last)) and last or first, true
 end
 
 -- Posicion guardada: desplazamiento desde el centro de la pantalla (arrastre u opciones)

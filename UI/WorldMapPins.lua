@@ -44,6 +44,9 @@ local function CreatePinMixin()
             ns.RemoveNode(self.kind, self.map, self.coord)
         end
     end
+    -- El mapa de los clientes Classic llama a OnClick; el de Forever lo usa para sus
+    -- acciones y de ahi llama a OnMouseClickAction
+    if not MapCanvasMixin.MouseAction then mixin.OnClick = mixin.OnMouseClickAction end
 end
 
 local function CreateProvider()

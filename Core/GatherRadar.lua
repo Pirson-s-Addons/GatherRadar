@@ -1,5 +1,5 @@
--- GatherRadar: hierbas, menas, tesoros y bancos de peces de WoW Forever en el
--- minimapa (con el icono de lo que dan) y en el mapa del mundo. Recuerda donde
+-- GatherRadar: hierbas, menas, tesoros y bancos de peces de WoW Forever, Classic
+-- Era, Burning Crusade Classic y Mists of Pandaria Classic en el minimapa (con el icono de lo que dan) y en el mapa del mundo. Recuerda donde
 -- estaba cada nodo (lo que recoges y lo que ve en el minimapa), comparte con el
 -- grupo, guia con una flecha al mas cercano y lleva la cuenta de la sesion.
 -- Importa los nodos conocidos (addon GatherRadar_Data), sin duplicar.
@@ -80,9 +80,18 @@ function ns.Facing()
     return f
 end
 
+-- Clientes Classic: yardas de lado a lado del minimapa en cada nivel de zoom.
+-- shortcut: IsIndoors no acierta en todas las cuevas, medirlo en el juego si los pines se van
+local OUTDOORS = { [0] = 466.67, 400, 333.33, 266.67, 200, 133.33 }
+local INDOORS = { [0] = 300, 240, 180, 120, 80, 50 }
+
 -- Yardas del centro al borde del minimapa
 function ns.ViewRadius()
-    local r = C_Minimap and C_Minimap.GetViewRadius and C_Minimap.GetViewRadius()
+    if not (C_Minimap and C_Minimap.GetViewRadius) then
+        local yards = (IsIndoors() and INDOORS or OUTDOORS)[Minimap:GetZoom()]
+        return yards and yards / 2
+    end
+    local r = C_Minimap.GetViewRadius()
     if not r or issecretvalue(r) or r <= 0 then return nil end
     return r
 end

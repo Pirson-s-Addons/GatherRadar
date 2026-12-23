@@ -4,8 +4,11 @@ local ADDON_NAME, ns = ...
 -- CATALOGO DE NODOS
 -- ==========================================
 -- Cada nodo tiene el mismo ID que en GatherMate2 (401 = Flor de paz, 201 = Filon
--- de cobre...), asi los datos de GatherMate2_Data entran tal cual. Los nodos
--- propios de Forever que GatherMate2 no tiene llevan IDs 90000+.
+-- de cobre...), asi lo que el jugador guardo con el entra tal cual. Aqui van los
+-- del juego clasico, comunes a todos los clientes; los propios de cada uno los
+-- suma su archivo (Data/NodesForever.lua, NodesTBC.lua, NodesMists.lua), que
+-- solo lista el .toc de ese cliente. Los de Forever que GatherMate2 no tiene
+-- llevan IDs 90000+.
 --
 -- El minimapa solo da el nombre del nodo. Se reconoce por:
 --   * su nombre en ingles (este catalogo),
@@ -23,17 +26,44 @@ local KINDS = {
     fish = { finder = 43308, skill = 356, gm2 = "GatherMateData2FishDB", icon = "Interface\\Icons\\INV_Misc_Fish_02", color = { 0.3, 0.7, 1 } },
 }
 ns.KINDS = KINDS
+-- Los iconos de rastreo de Forever no estan en los clientes Classic
+if C_Texture and C_Texture.GetAtlasInfo then
+    if not C_Texture.GetAtlasInfo(KINDS.herb.atlas) then KINDS.herb.atlas = "Mobile-Herbalism" end
+    if not C_Texture.GetAtlasInfo(KINDS.ore.atlas) then KINDS.ore.atlas = "Mobile-Mining" end
+end
 ns.KIND_ORDER = { "herb", "ore", "treasure", "fish" }
 
 -- [id] = { kind, nombre en ingles, objeto (icono y nombre local), habilidad }
 local NODES = {}
 ns.NODES = NODES
 
+local byName = {} -- nombre (en minusculas) -> id
+local byItem = {} -- objeto -> { ids }
+local herbNames = {} -- nombre de hierba en minusculas -> id (ver PartialHerb)
+
+-- Nombres del juego en el idioma del cliente (Data/NodeNames*.lua): menas,
+-- tesoros y peces se reconocen sin recogerlos antes
+local localNames = ns.NODE_NAMES or {}
+
+local function Key(name) return name and name:lower() end
+
 local function Add(kind, list)
     for _, n in ipairs(list) do
-        NODES[n[1]] = { id = n[1], kind = kind, name = n[2], item = n[3], skill = n[4] }
+        local id, item = n[1], n[3]
+        NODES[id] = { id = id, kind = kind, name = n[2], item = item, skill = n[4] }
+        for _, name in pairs({ n[2], localNames[id] }) do
+            byName[Key(name)] = id
+            if kind == "herb" then herbNames[Key(name)] = id end
+        end
+        if item then
+            byItem[item] = byItem[item] or {}
+            table.insert(byItem[item], id)
+            -- El primero de cada objeto es el nodo normal, no su version con limo
+            table.sort(byItem[item])
+        end
     end
 end
+ns.AddNodes = Add
 
 Add("herb", {
     { 401, "Peacebloom", 2447, 1 }, { 402, "Silverleaf", 765, 1 }, { 403, "Earthroot", 2449, 15 },
@@ -46,9 +76,6 @@ Add("herb", {
     { 424, "Gromsblood", 8846, 250 }, { 425, "Golden Sansam", 13464, 260 }, { 426, "Dreamfoil", 13463, 270 },
     { 427, "Mountain Silversage", 13465, 280 }, { 428, "Plaguebloom", 13466, 285 }, { 429, "Icecap", 13467, 290 },
     { 431, "Black Lotus", 13468, 300 },
-    -- Nuevas de Forever (sin objeto conocido: el icono se aprende al recogerlas)
-    { 90401, "Nightmare Moss", nil, 125 }, { 90402, "Dreamroot", nil, 205 }, { 90403, "Moonroot", nil, 250 },
-    { 90404, "Star Lotus", nil, 250 }, { 90405, "Doom Weed", nil, 1 }, { 90406, "Gloom Weed", nil, 1 },
 })
 
 Add("ore", {
@@ -61,11 +88,6 @@ Add("ore", {
     { 215, "Rich Thorium Vein", 10620, 275 }, { 217, "Dark Iron Deposit", 11370, 230 },
     { 218, "Lesser Bloodstone Deposit", 4278, 75 }, { 219, "Incendicite Mineral Vein", 3340, 65 },
     { 220, "Indurium Mineral Vein", 5833, 150 },
-    -- Nuevas de Forever
-    { 90201, "Cold Iron Deposit", nil, 125 }, { 90202, "Fool's Gold Vein", nil, 175 },
-    { 90203, "Starsilver Vein", nil, 245 }, { 90204, "Greater Moonstone Formation", nil, 245 },
-    { 90205, "Heavy Thorium Vein", nil, 300 }, { 90206, "Moonstone Formation", nil, 1 },
-    { 90207, "Chunk of Amber", nil, 1 },
 })
 
 Add("treasure", {
@@ -79,7 +101,8 @@ Add("treasure", {
 
 -- Bancos: los peces que dan ponen el icono
 Add("fish", {
-    { 101, "Floating Wreckage" }, { 103, "Floating Debris" }, { 105, "Firefin Snapper School", 6359 },
+    { 101, "Floating Wreckage" }, { 102, "Patch of Elemental Water", 7070 }, { 103, "Floating Debris" },
+    { 104, "Oil Spill" }, { 105, "Firefin Snapper School", 6359 },
     { 106, "Greater Sagefish School", 21153 }, { 107, "Oily Blackmouth School", 6358 },
     { 108, "Sagefish School", 21071 }, { 109, "School of Deviate Fish", 6522 },
     { 110, "Stonescale Eel Swarm", 13422 }, { 113, "Pure Water", 7070 },
@@ -88,15 +111,9 @@ Add("fish", {
 -- ==========================================
 -- NOMBRES -> ID
 -- ==========================================
-local byName = {} -- nombre (en minusculas) -> id
-local byItem = {} -- objeto -> { ids }
-
-local function Key(name) return name and name:lower() end
-
 -- Hierbas con algo mas en el nombre ("Wilted Peacebloom", "Flor de paz marchita",
 -- nuevas de Forever): la hierba cuyo nombre (ingles o del cliente) va dentro, la
 -- mas larga. Con cifras, ":" o "/" es el progreso de una mision ("Flor de paz 3/8").
-local herbNames = {} -- nombre en minusculas -> id
 local partial = {} -- cache: nombre -> id o false
 
 local function PartialHerb(key)
@@ -110,27 +127,6 @@ local function PartialHerb(key)
         partial[key] = best
     end
     return partial[key]
-end
-
-for id, node in pairs(NODES) do
-    byName[Key(node.name)] = id
-    if node.kind == "herb" then herbNames[Key(node.name)] = id end
-    if node.item then
-        byItem[node.item] = byItem[node.item] or {}
-        table.insert(byItem[node.item], id)
-    end
-end
--- El primero de cada objeto es el nodo normal, no su version con limo
-for _, ids in pairs(byItem) do table.sort(ids) end
-
--- Nombres del juego en el idioma del cliente (Data/NodeNames.lua): menas,
--- tesoros y peces se reconocen sin recogerlos antes
-local localNames = ns.NODE_NAMES or {}
-for id, name in pairs(localNames) do
-    if NODES[id] then
-        byName[Key(name)] = id
-        if NODES[id].kind == "herb" then herbNames[Key(name)] = id end
-    end
 end
 
 -- Nombres de los objetos en el idioma del cliente: llegan sin orden tras pedirlos
@@ -221,20 +217,58 @@ end
 local skills, readAt = {}, {}
 ns.pinStyle = 0 -- sube cuando hay que volver a pintar los pines del minimapa
 
-local function ReadRank(line)
-    local info = line and C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID and C_SkillInfo.GetSkillLineInfoByID(line)
-    local rank = info and not issecretvalue(info) and info.rank
-    if not rank or issecretvalue(rank) or rank <= 0 then return false end
-    local bonus = info.modifier
-    if issecretvalue(bonus) then bonus = 0 end
-    return rank + (bonus or 0)
+-- Nombre de la profesion de ese tipo en el idioma del cliente
+function ns.SkillName(kind)
+    local line = KINDS[kind].skill
+    local name
+    if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then
+        local info = C_SkillInfo.GetSkillLineInfoByID(line)
+        name = info and not issecretvalue(info) and info.name
+    elseif C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName then
+        name = C_TradeSkillUI.GetTradeSkillDisplayName(line)
+    end
+    return name or ns.L["KIND_" .. kind:upper()]
+end
+
+-- Habilidad con su bonus; false si no tienes la profesion, nil si no se sabe
+local function ReadRank(kind)
+    local line = KINDS[kind].skill
+    if C_SkillInfo and C_SkillInfo.GetSkillLineInfoByID then -- Forever
+        local info = C_SkillInfo.GetSkillLineInfoByID(line)
+        local rank = info and not issecretvalue(info) and info.rank
+        if not rank or issecretvalue(rank) or rank <= 0 then return false end
+        local bonus = info.modifier
+        if issecretvalue(bonus) then bonus = 0 end
+        return rank + (bonus or 0)
+    end
+    if GetProfessions then -- Mists
+        for _, index in pairs({ GetProfessions() }) do
+            local _, _, rank, _, _, _, id, bonus = GetProfessionInfo(index)
+            if id == line then return rank + (bonus or 0) end
+        end
+    end
+    if not GetNumSkillLines then return false end
+    -- Era y Burning Crusade: la lista de habilidades del personaje, por nombre
+    local name, folded = ns.SkillName(kind), false
+    for i = 1, GetNumSkillLines() do
+        local skill, header, expanded, rank, _, bonus = GetSkillLineInfo(i)
+        if header then
+            folded = folded or not expanded
+        elseif skill == name then
+            return rank + (bonus or 0)
+        end
+    end
+    -- shortcut: con un grupo plegado en esa ventana no se ve; vale lo ultimo leido
+    if folded then return nil end
+    return false
 end
 
 -- Se relee cada 2 segundos; si cambia, los aros cambian de color
 local function Skill(kind)
     if not readAt[kind] or GetTime() - readAt[kind] > 2 then
         readAt[kind] = GetTime()
-        local rank = ReadRank(KINDS[kind].skill)
+        local rank = ReadRank(kind)
+        if rank == nil then rank = skills[kind] or false end
         if rank ~= skills[kind] then
             skills[kind] = rank
             ns.pinStyle = ns.pinStyle + 1

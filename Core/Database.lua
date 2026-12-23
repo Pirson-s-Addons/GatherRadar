@@ -32,10 +32,18 @@ end
 -- Tamano del mapa en yardas. Sin el (algunos mapas de ciudad) se toma 1000:
 -- ponytail: dedupe aproximado en mapas sin tamano, mirar C_Map si hiciera falta
 local sizes = {}
+local function WorldSize(map)
+    if C_Map.GetMapWorldSize then return C_Map.GetMapWorldSize(map) end
+    -- Clientes Classic: de esquina a esquina, en coordenadas del mundo (x al norte, y al oeste)
+    local _, from = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(0, 0))
+    local _, to = C_Map.GetWorldPosFromMapPos(map, CreateVector2D(1, 1))
+    if from and to then return from.y - to.y, from.x - to.x end
+end
+
 function ns.MapSize(map)
     local size = sizes[map]
     if not size then
-        local w, h = C_Map.GetMapWorldSize(map)
+        local w, h = WorldSize(map)
         if not (w and h) or w <= 0 or h <= 0 then w, h = 1000, 1000 end
         size = { w, h }
         sizes[map] = size

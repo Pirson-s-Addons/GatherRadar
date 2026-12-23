@@ -29,6 +29,9 @@ local function ReadLoot()
             local _, _, count = GetLootSlotInfo(slot)
             if issecretvalue(count) then count = 1 end
             local kind = class == TRADE_GOODS and (subclass == HERB and "herb" or subclass == METAL_AND_STONE and "ore") or nil
+            -- En Classic Era los materiales no tienen subclase: lo dice el catalogo
+            local ids = not kind and ns.IdsByItem(item)
+            if ids and ns.KindOf(ids[1]) ~= "fish" then kind = ns.KindOf(ids[1]) end
             table.insert(loot, { item = item, icon = icon, count = count or 1, kind = kind })
         end
     end
