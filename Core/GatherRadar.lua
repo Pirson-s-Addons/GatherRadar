@@ -116,6 +116,7 @@ local function OnAddonLoaded()
     db.nextLearned = db.nextLearned or 100000
     db.arrowPos = db.arrowPos or {}
     db.sessionPos = db.sessionPos or {}
+    db.routes = db.routes or {} -- Core/Routes.lua
     if db.dedupe < 5 then db.dedupe = 5 end
     ns.db = db
 
@@ -126,6 +127,8 @@ local function OnAddonLoaded()
     ns.SetupTracking()
     ns.CreateOptions()
     ns.ApplySettings()
+    PirsonShare.Register({ global = "GatherRadarDB", title = "Gather Radar", defaults = DEFAULTS,
+        apply = ns.ApplySettings, export = ns.ExportData, import = ns.ImportData })
 end
 
 local driver = CreateFrame("Frame")
@@ -154,6 +157,8 @@ SlashCmdList.GATHERRADAR = function(msg)
     elseif msg == "arrow" or msg == "flecha" then
         ns.db.arrow = not ns.db.arrow
         ns.UpdateArrow()
+    elseif msg == "route" or msg == "ruta" then
+        ns.ToggleRoutes()
     elseif msg == "import" then
         ns.ImportGatherMate()
     else

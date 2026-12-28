@@ -39,6 +39,8 @@ Works in **WoW Forever**, **Classic Era**, **Burning Crusade Classic** and **Mis
 - **Known nodes included**: one click imports the herbs, ore, treasure and fishing pools of your game version that you are missing, the kinds you choose, no other addon needed. Your own nodes are never replaced. They come in a second folder, `GatherRadar_Data`, that uses no memory until you press the button.
 - **Map filter**: a round button on the world map chooses which kinds (herbs, ore, treasure, fishing pools) are shown on the minimap and the world map. The arrow follows it too.
 - **3D arrow to the nearest node** with its name and distance, preferring what is here now. It skips the node you just passed for 5 minutes. Turn it on or off from the world map button.
+- **Farming routes**: paste the code of a route from [wow.pirson.dev](https://wow.pirson.dev/tools/routes/), or record your own while you gather, and the arrow takes you from stop to stop. The whole loop is drawn on the world map.
+- **Your characters and data, with you**: one code with the hours played on each character, your nodes, your routes and your settings, to take to the site or to another computer.
 - **Party sharing**: group members with GatherRadar see the nodes you find, and you see theirs, live.
 - **Session panel**: nodes gathered and materials obtained, with icons, totals and per hour.
 - **Works in your language**: herbs, ore, treasure and fishing pools are recognized by their in-game name in every official language; nodes new to Forever are learned as you gather.
@@ -47,7 +49,7 @@ Works in **WoW Forever**, **Classic Era**, **Burning Crusade Classic** and **Mis
 ## Usage
 
 - Turn on **Find Herbs**, **Find Minerals**, **Find Treasure** or **Find Fish** in the minimap tracking menu. GatherRadar does the rest.
-- `/gr` opens the settings. `/gr session` shows the session panel, `/gr arrow` the arrow, `/gr import` imports the known nodes.
+- `/gr` opens the settings. `/gr session` shows the session panel, `/gr arrow` the arrow, `/gr import` imports the known nodes, `/gr route` opens your routes and `/pirson` imports and exports your data.
 - **Options → AddOns → GatherRadar → General**: what to show and where, the radar and the icon sizes.
 - **Options → AddOns → GatherRadar → Data**: saved nodes, duplicates, import (choose the kinds), delete and forget everything.
 

@@ -1,5 +1,5 @@
 ## Interface: 16001, 16002
-## Version: 1.10
+## Version: 1.11
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\GatherRadar\img\logo_gr
 ## Title: |cffd597ffGatherRadar|r
@@ -137,11 +137,14 @@ Core/Scanner.lua
 Core/Collector.lua
 Core/Comm.lua
 Core/Import.lua
+Core/Routes.lua
+Core/Share.lua
 UI/About.lua
 UI/MinimapPins.lua
 UI/WorldMapPins.lua
 UI/Arrow.lua
 UI/Session.lua
+UI/Routes.lua
 UI/Tracking.lua
 UI/Options.lua
 UI/WorldMapPins.xml

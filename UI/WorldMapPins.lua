@@ -54,10 +54,12 @@ local function CreateProvider()
 
     function provider:RemoveAllData()
         self:GetMap():RemoveAllPinsByTemplate(TEMPLATE)
+        ns.HideRoute()
     end
 
     function provider:RefreshAllData()
         self:RemoveAllData()
+        ns.DrawRoute(self:GetMap())
         local map = self:GetMap():GetMapID()
         if not (map and ns.db.worldMap) then return end
         for _, kind in ipairs(ns.KIND_ORDER) do
@@ -68,6 +70,9 @@ local function CreateProvider()
             end
         end
     end
+
+    -- El grosor de la ruta no cambia al acercar el mapa
+    function provider:OnCanvasScaleChanged() ns.DrawRoute(self:GetMap()) end
 
     WorldMapFrame:AddDataProvider(provider)
 end
@@ -116,6 +121,7 @@ local function SetupMenu(button)
             ns.db.arrow = not ns.db.arrow
             ns.UpdateArrow()
         end)
+        root:CreateButton(L.ROUTES, ns.ToggleRoutes)
         root:CreateButton(L.MAP_MENU_OPTIONS, function()
             -- Con la interfaz de mando, cerrar un panel del juego desde un addon es una accion
             -- bloqueada (SetPreferredGamepadInteractTarget): el mapa se queda abierto

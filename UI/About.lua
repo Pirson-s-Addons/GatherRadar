@@ -90,6 +90,8 @@ function ns.CreateAbout(info)
     author:SetPoint("TOPLEFT", version, "BOTTOMLEFT", 0, -6)
     author:SetText(GOLD .. L.AUTHOR .. "|r " .. (C_AddOns.GetAddOnMetadata(ADDON_NAME, "Author") or "Pirson"))
 
+    PirsonShare.Button(panel)
+
     local desc = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     desc:SetPoint("TOPLEFT", MARGIN_X, -160)
     desc:SetWidth(560)

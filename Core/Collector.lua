@@ -83,6 +83,7 @@ local function OnLootReady()
     local coord = ns.AddNode(kind, map, x, y, id, "gathered")
     if not coord then return end
     ns.ClearLive(kind, map, coord) -- recogido: ya no esta
+    ns.AddStop(map, x, y, id) -- si se graba una ruta
     if ns.ShareNode then ns.ShareNode(kind, map, coord, id) end
 end
 

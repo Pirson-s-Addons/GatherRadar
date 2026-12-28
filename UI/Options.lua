@@ -289,6 +289,8 @@ function ns.CreateOptions()
             { "/gr session", L.CMD_SESSION },
             { "/gr arrow", L.CMD_ARROW },
             { "/gr import", L.CMD_IMPORT },
+            { "/gr route", L.CMD_ROUTE },
+            { "/pirson", PirsonShare.TITLE },
         },
     })
     general = Settings.RegisterCanvasLayoutSubcategory(root, CreateGeneral(), L.GENERAL)

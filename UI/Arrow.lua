@@ -7,7 +7,8 @@ local L = ns.L
 -- Apunta al nodo mas cercano del mapa en el que estas: primero lo que se ve
 -- ahora en el minimapa, si no lo recordado. Se salta el que tienes encima, los
 -- que ya has pisado en los ultimos 5 minutos y, con "Marcar lo que no puedes
--- recoger", los que piden mas habilidad.
+-- recoger", los que piden mas habilidad. Siguiendo una ruta (Core/Routes.lua),
+-- a su proxima parada.
 -- Arrastrar para moverla, clic derecho para apagarla. Flecha 3D de AzerothAI.
 
 local INTERVAL = 0.1
@@ -63,7 +64,7 @@ local function Update(self, elapsed)
     elapsedSum = elapsedSum + elapsed
     if elapsedSum < INTERVAL then return end
     elapsedSum = 0
-    local target = ns.ArrowTarget()
+    local target = ns.RouteTarget() or ns.ArrowTarget()
     if not target then
         self.title:SetText(L.ARROW_NONE)
         self.distance:SetText("")
@@ -71,11 +72,11 @@ local function Update(self, elapsed)
         self.image:SetAlpha(0.3)
         return
     end
-    self.title:SetText(ns.NodeName(target.id))
-    self.distance:SetText(L.YARDS:format(math.floor(math.sqrt(target.d) + 0.5)))
-    ns.SetNodeIcon(self.icon, target.id)
-    self.icon:Show()
-    local facing = ns.Facing()
+    self.title:SetText(target.text or ns.NodeName(target.id))
+    self.distance:SetText(target.d and L.YARDS:format(math.floor(math.sqrt(target.d) + 0.5)) or "")
+    if target.id then ns.SetNodeIcon(self.icon, target.id) end
+    self.icon:SetShown(target.id ~= nil)
+    local facing = target.d and ns.Facing() -- sin distancia: la ruta es de otra zona
     self.image:SetAlpha(facing and 1 or 0.3)
     if facing then SetDirection(self.image, math.atan2(-target.dx, -target.dy) - facing) end
 end

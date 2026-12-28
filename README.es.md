@@ -39,6 +39,8 @@ Funciona en **WoW Forever**, **Classic Era**, **Burning Crusade Classic** y **Mi
 - **Nodos conocidos incluidos**: con un clic importas las hierbas, menas, tesoros y bancos de peces de tu versión del juego que te faltan, de los tipos que elijas, sin necesitar otro addon. Los tuyos nunca se sustituyen. Vienen en una segunda carpeta, `GatherRadar_Data`, que no ocupa memoria hasta que pulsas el botón.
 - **Filtro de mapas**: un botón redondo en el mapa del mundo elige qué tipos (hierbas, menas, tesoros, bancos de peces) salen en el minimapa y en el mapa del mundo. La flecha también lo sigue.
 - **Flecha 3D al nodo más cercano** con su nombre y distancia, dando prioridad a lo que está ahora. Se salta 5 minutos el nodo por el que acabas de pasar. Actívala o desactívala desde el botón del mapa del mundo.
+- **Rutas de farmeo**: pega el código de una ruta de [wow.pirson.dev](https://wow.pirson.dev/es/tools/routes/), o graba la tuya mientras recoges, y la flecha te lleva de parada en parada. La vuelta entera se ve en el mapa del mundo.
+- **Tus personajes y tus datos, contigo**: un código con las horas jugadas de cada personaje, tus nodos, tus rutas y tus ajustes, para llevarlo a la web o a otro ordenador.
 - **Compartir con el grupo**: tus compañeros con GatherRadar ven los nodos que encuentras, y tú los suyos, en vivo.
 - **Panel de sesión**: nodos recogidos y materiales conseguidos, con iconos, total y por hora.
 - **Funciona en tu idioma**: hierbas, menas, tesoros y bancos de peces se reconocen por su nombre del juego en todos los idiomas oficiales; los nodos nuevos de Forever se aprenden al recoger.
@@ -47,7 +49,7 @@ Funciona en **WoW Forever**, **Classic Era**, **Burning Crusade Classic** y **Mi
 ## Uso
 
 - Activa **Buscar hierbas**, **Buscar minerales**, **Buscar tesoros** o **Buscar peces** en el menú de rastreo del minimapa. GatherRadar hace el resto.
-- `/gr` abre las opciones. `/gr session` muestra el panel de sesión, `/gr arrow` la flecha, `/gr import` importa los nodos conocidos.
+- `/gr` abre las opciones. `/gr session` muestra el panel de sesión, `/gr arrow` la flecha, `/gr import` importa los nodos conocidos, `/gr route` abre tus rutas y `/pirson` importa y exporta tus datos.
 - **Opciones → AddOns → GatherRadar → General**: qué se ve y dónde, el radar y el tamaño de los iconos.
 - **Opciones → AddOns → GatherRadar → Datos**: nodos guardados, duplicados, importar (eligiendo los tipos), borrar y olvidar todo.
 
