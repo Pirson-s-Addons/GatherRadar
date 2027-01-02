@@ -43,7 +43,7 @@ Works in **WoW Forever**, **Classic Era**, **Burning Crusade Classic** and **Mis
 - **Your characters and data, with you**: one code with the hours played on each character, your nodes, your routes and your settings, to take to the site or to another computer.
 - **Party sharing**: group members with GatherRadar see the nodes you find, and you see theirs, live.
 - **Session panel**: nodes gathered and materials obtained, with icons, totals and per hour.
-- **Works in your language**: herbs, ore, treasure and fishing pools are recognized by their in-game name in every official language; nodes new to Forever are learned as you gather.
+- **Works in your language**: herbs, ore, treasure and fishing pools are recognized by their in-game name in every official language; the few without a translation yet are learned as you gather.
 - Settings in the game's own **Options → AddOns** panel, 20 languages, no libraries.
 
 ## Usage
@@ -63,9 +63,9 @@ Works in **WoW Forever**, **Classic Era**, **Burning Crusade Classic** and **Mis
 
 - Addons cannot ask the game where nodes are, and since Blizzard's API changes they cannot read the minimap at all (the tracking dot's name is secret, even under your own mouse). A remembered node is only a ring: an empty ring means someone may have gathered it.
 - Fishing pools come from the import and your party only (fishing loot comes from the bobber, not the pool, and the minimap cannot be read).
-- Nodes new to WoW Forever (Cold Iron Deposit, Dreamroot...) are recognized in English; in other languages their name is learned the first time you gather them. Herbs with an extra word in their name (Wilted Peacebloom) count as the herb.
+- Some nodes new to WoW Forever (Hyjal Silphium, Tomb Weed...) are recognized in English only; in other languages their name is learned the first time you gather them. Herbs with an extra word in their name (Wilted Peacebloom) count as the herb.
 - In Mists of Pandaria Classic the Cataclysm zones have few known nodes, and ore, treasure and fishing pools from Northrend on show their English name until you gather them.
-- Known nodes: WoW Forever, Wowhead data from GatherMate2_Data; Classic Era, [VMaNGOS](https://github.com/vmangos/core); Burning Crusade, [CMaNGOS](https://github.com/cmangos/tbc-db); Mists, [pandaria_5.4.8](https://github.com/alexkulya/pandaria_5.4.8). Generated with `tools/node_positions.py`.
+- Known nodes: WoW Forever, Wowhead data (most of it from GatherMate2_Data); Classic Era, [VMaNGOS](https://github.com/vmangos/core); Burning Crusade, [CMaNGOS](https://github.com/cmangos/tbc-db); Mists, [pandaria_5.4.8](https://github.com/alexkulya/pandaria_5.4.8). Generated with `tools/node_positions.py`.
 
 ## For addon authors
 

@@ -129,6 +129,7 @@ Locales/thTH.lua
 Locales/viVN.lua
 Locales/csCZ.lua
 Data/NodeNames.lua
+Data/NodeNamesForever.lua
 Core/Nodes.lua
 Data/NodesForever.lua
 Core/Database.lua

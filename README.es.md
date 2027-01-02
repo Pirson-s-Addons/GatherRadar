@@ -43,7 +43,7 @@ Funciona en **WoW Forever**, **Classic Era**, **Burning Crusade Classic** y **Mi
 - **Tus personajes y tus datos, contigo**: un código con las horas jugadas de cada personaje, tus nodos, tus rutas y tus ajustes, para llevarlo a la web o a otro ordenador.
 - **Compartir con el grupo**: tus compañeros con GatherRadar ven los nodos que encuentras, y tú los suyos, en vivo.
 - **Panel de sesión**: nodos recogidos y materiales conseguidos, con iconos, total y por hora.
-- **Funciona en tu idioma**: hierbas, menas, tesoros y bancos de peces se reconocen por su nombre del juego en todos los idiomas oficiales; los nodos nuevos de Forever se aprenden al recoger.
+- **Funciona en tu idioma**: hierbas, menas, tesoros y bancos de peces se reconocen por su nombre del juego en todos los idiomas oficiales; los pocos sin traducción todavía se aprenden al recoger.
 - Opciones en el propio panel del juego **Opciones → AddOns**, 20 idiomas, sin librerías.
 
 ## Uso
@@ -63,9 +63,9 @@ Funciona en **WoW Forever**, **Classic Era**, **Burning Crusade Classic** y **Mi
 
 - Un addon no puede preguntar al juego dónde están los nodos y, desde los cambios de Blizzard en la API, tampoco puede leer el minimapa (el nombre del punto del rastreo es secreto, incluso bajo tu propio ratón). Un nodo recordado es solo un aro: si está vacío, puede que ya lo haya recogido alguien.
 - Los bancos de peces llegan solo de la importación y de tu grupo (el botín de pesca sale del corcho, no del banco, y el minimapa no se puede leer).
-- Los nodos nuevos de WoW Forever (Cold Iron Deposit, Dreamroot...) se reconocen en inglés; en otros idiomas su nombre se aprende la primera vez que los recoges. Las hierbas con una palabra de más (Flor de paz marchita) cuentan como la hierba.
+- Algunos nodos nuevos de WoW Forever (Hyjal Silphium, Tomb Weed...) se reconocen solo en inglés; en otros idiomas su nombre se aprende la primera vez que los recoges. Las hierbas con una palabra de más (Flor de paz marchita) cuentan como la hierba.
 - En Mists of Pandaria Classic las zonas de Cataclysm tienen pocos nodos conocidos, y las menas, tesoros y bancos de peces de Rasganorte en adelante salen con su nombre en inglés hasta que los recoges.
-- Nodos conocidos: WoW Forever, datos de Wowhead de GatherMate2_Data; Classic Era, [VMaNGOS](https://github.com/vmangos/core); Burning Crusade, [CMaNGOS](https://github.com/cmangos/tbc-db); Mists, [pandaria_5.4.8](https://github.com/alexkulya/pandaria_5.4.8). Generados con `tools/node_positions.py`.
+- Nodos conocidos: WoW Forever, datos de Wowhead (la mayoría, de GatherMate2_Data); Classic Era, [VMaNGOS](https://github.com/vmangos/core); Burning Crusade, [CMaNGOS](https://github.com/cmangos/tbc-db); Mists, [pandaria_5.4.8](https://github.com/alexkulya/pandaria_5.4.8). Generados con `tools/node_positions.py`.
 
 **Autor**: Pirson · [GitHub](https://github.com/Pirson-s-Addons) · [CurseForge](https://www.curseforge.com/members/pirson/projects) · Licencia MIT
 

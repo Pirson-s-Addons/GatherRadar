@@ -40,19 +40,29 @@ end
 
 -- Que nodo dio este botin: id y tipo
 local function Identify(name, loot)
+    -- Primero el nombre, si es del catalogo y el botin cuadra: un nodo puede dar
+    -- ademas lo de otro (Demonsage da Salviargenta; un cofre, hierbas)
+    local id = ns.CatalogId(name)
+    local kind = id and ns.KindOf(id)
+    if kind == "treasure" then return id, kind end
+    for _, entry in ipairs(loot) do
+        if kind and entry.kind == kind then return id, kind, entry.icon end
+    end
+    -- Si no, lo que da: el objeto del nodo que mas habilidad pide
     local known = ns.IdByName(name)
-    -- Primero lo del catalogo: un nodo puede dar ademas otra hierba (Brezospina
-    -- da Cardo veloz) y esa no dice que nodo era
+    local best, bestEntry
     for _, entry in ipairs(loot) do
         local ids = entry.kind and ns.IdsByItem(entry.item)
         if ids then
-            -- El nombre decide entre los que dan lo mismo (con limo, rico...)
-            for _, id in ipairs(ids) do
-                if id == known then return id, entry.kind, entry.icon end
+            local pick = ids[1]
+            -- El nombre aprendido decide entre los que dan lo mismo (con limo, rico...)
+            for _, same in ipairs(ids) do
+                if same == known then pick = same end
             end
-            return ids[1], entry.kind, entry.icon
+            if not best or (ns.NODES[pick].skill or 0) > (ns.NODES[best].skill or 0) then best, bestEntry = pick, entry end
         end
     end
+    if best then return best, bestEntry.kind, bestEntry.icon end
     for _, entry in ipairs(loot) do
         if entry.kind then
             if known and ns.KindOf(known) == entry.kind then return known, entry.kind, entry.icon end

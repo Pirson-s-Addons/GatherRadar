@@ -33,12 +33,38 @@ local function LoadData(quiet)
     return GatherRadarImportData or {}
 end
 
+-- Lo importado hasta la 1.10 con el encuadre viejo del mapa (data.moved): fuera si
+-- el mismo nodo viene ahora en su sitio. Los de Wowhead van redondeados al 0,1 %;
+-- los recogidos por el jugador, casi nunca, asi que no se tocan.
+local function DropMoved(data, kind)
+    for map, m in pairs(data.moved or {}) do
+        local zone, known = ns.db.nodes[kind] and ns.db.nodes[kind][map], data[kind] and data[kind][map]
+        if zone and known then
+            local w, h = ns.MapSize(map)
+            for coord, id in pairs(zone) do
+                if math.floor(coord / 1000000) % 10 == 0 and math.floor(coord / 100) % 10 == 0 and known[coord] ~= id then
+                    local x, y = ns.Decode(coord)
+                    x, y = x * m[1] + m[2], y * m[3] + m[4]
+                    for near, other in pairs(known) do
+                        local nx, ny = ns.Decode(near)
+                        if other == id and ((nx - x) * w) ^ 2 + ((ny - y) * h) ^ 2 < 64 then
+                            zone[coord] = nil
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 function ns.ImportGatherMate()
     local data = LoadData()
     local lines = {}
     for _, kind in ipairs(ns.KIND_ORDER) do
         if ns.db.importKinds[kind] then
             local added = 0
+            DropMoved(data, kind)
             for _, source in pairs({ data[kind], _G[GM2_DBS[kind]] }) do
                 if type(source) == "table" then added = added + ns.ImportKind(kind, source, Known(kind)) end
             end

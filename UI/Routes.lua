@@ -190,7 +190,7 @@ end
 -- ==========================================
 -- EN EL MAPA DEL MUNDO
 -- ==========================================
--- La que sigues o la que grabas, sobre el lienzo del mapa: se mueve y se acerca con el.
+-- La que grabas o, si no, la que sigues, sobre el lienzo del mapa: se mueve y se acerca con el.
 -- La llama el proveedor de UI/WorldMapPins.lua
 local layer, lines = nil, {}
 
@@ -210,15 +210,16 @@ function ns.HideRoute()
 end
 
 function ns.DrawRoute(map)
-    local route = ns.ActiveRoute() or ns.db.recording
-    if not route or route.map ~= map:GetMapID() or #route.stops == 0 then return ns.HideRoute() end
+    local recording = ns.db.recording
+    local route = recording and #recording.stops > 0 and recording or ns.ActiveRoute()
+    if not route or route.map ~= map:GetMapID() then return ns.HideRoute() end
     if not layer then CreateLayer(map) end
     local w, h = map:GetCanvas():GetSize()
     local scale = map:GetCanvasScale()
     local count = #route.stops / 2
     local function Point(i) return route.stops[i * 2 - 1] / 10000 * w, -route.stops[i * 2] / 10000 * h end
     -- Grabando aun no es una vuelta: la ultima parada no se une con la primera
-    local drawn = route == ns.db.recording and count - 1 or count
+    local drawn = route == recording and count - 1 or count
     for i = 1, math.max(drawn, #lines) do
         local line = lines[i]
         if i <= drawn then

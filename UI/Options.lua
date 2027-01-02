@@ -171,7 +171,8 @@ local function CreateGeneral()
     ui.Slider("worldMapSize", L.WORLDMAP_SIZE, L.WORLDMAP_SIZE_TOOLTIP, COL2, -506, 8, 32, 1)
     ui.Slider("rememberedAlpha", L.REMEMBERED_ALPHA, L.REMEMBERED_ALPHA_TOOLTIP, X, -554, 0.1, 1, 0.05, Percent)
 
-    ui.Button(L.DEFAULTS, nil, X, -600, 180, function()
+    -- Al lado de la opacidad: debajo se saldria del panel, que mide unos 600 de alto
+    ui.Button(L.DEFAULTS, nil, COL2 + 10, -550, 180, function()
         ns.ResetSettings()
         ui.Refresh()
     end)

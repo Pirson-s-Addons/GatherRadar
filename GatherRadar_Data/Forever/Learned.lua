@@ -81,3 +81,12 @@ for kind, maps in pairs(EXTRA) do
         end
     end
 end
+
+-- Forever encuadra estos mapas de otra forma que Classic, y hasta la 1.10 parte
+-- de los datos venia con el encuadre viejo. Del viejo al nuevo: x * [1] + [2], y * [3] + [4]
+-- (UiMapAssignment de 1.15.9 y 1.60.1). Core/Import.lua quita con esto los desplazados.
+GatherRadarImportData.moved = {
+	[1412] = { 0.83490, 0.07004, 0.83496, 0.13164 }, -- Mulgore
+	[1423] = { 0.89976, -0.01646, 0.90044, -0.03779 }, -- Tierras de la Peste del Este
+	[1433] = { 1, -0.05067, 1, 0 }, -- Montañas Crestagrana
+}

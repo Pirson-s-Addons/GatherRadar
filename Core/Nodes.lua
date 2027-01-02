@@ -87,7 +87,8 @@ Add("ore", {
     { 213, "Ooze Covered Thorium Vein", 10620, 245 }, { 214, "Small Thorium Vein", 10620, 245 },
     { 215, "Rich Thorium Vein", 10620, 275 }, { 217, "Dark Iron Deposit", 11370, 230 },
     { 218, "Lesser Bloodstone Deposit", 4278, 75 }, { 219, "Incendicite Mineral Vein", 3340, 65 },
-    { 220, "Indurium Mineral Vein", 5833, 150 },
+    { 220, "Indurium Mineral Vein", 5833, 150 }, { 216, "Hakkari Thorium Vein", 10620, 275 },
+    { 225, "Large Obsidian Chunk", 22203, 305 }, { 226, "Small Obsidian Chunk", 22202, 305 },
 })
 
 Add("treasure", {
@@ -106,6 +107,7 @@ Add("fish", {
     { 106, "Greater Sagefish School", 21153 }, { 107, "Oily Blackmouth School", 6358 },
     { 108, "Sagefish School", 21071 }, { 109, "School of Deviate Fish", 6522 },
     { 110, "Stonescale Eel Swarm", 13422 }, { 113, "Pure Water", 7070 },
+    { 120, "School of Tastyfish", 19807 },
 })
 
 -- ==========================================
@@ -151,12 +153,18 @@ function ns.LoadItemNames()
     end
 end
 
--- ID del nodo con este nombre, o nil
+-- ID del nodo del catalogo con este nombre, o nil
+function ns.CatalogId(name)
+    local key = Key(name)
+    return key and (byName[key] or PartialHerb(key)) or nil
+end
+
+-- ID del nodo con este nombre, o nil. El catalogo manda sobre lo aprendido, que
+-- hasta la 1.10 podia estar mal ("Demonsage" se aprendia como Salviargenta)
 function ns.IdByName(name)
     local key = Key(name)
     if not key then return nil end
-    local learned = ns.db and ns.db.names[key]
-    return learned or byName[key] or PartialHerb(key) or nil
+    return byName[key] or ns.db and ns.db.names[key] or PartialHerb(key) or nil
 end
 
 -- IDs del catalogo que dan este objeto
@@ -166,8 +174,9 @@ function ns.IdsByItem(item) return byItem[item] end
 function ns.NodeName(id)
     local node = NODES[id]
     local learned = ns.db and ns.db.learned[id]
-    if learned and learned.name then return learned.name end
-    if not node then return "?" end
+    if not node then return learned and learned.name or "?" end
+    -- Salvo que ese nombre sea el de otro nodo (ver ns.IdByName)
+    if learned and learned.name and (byName[Key(learned.name)] or id) == id then return learned.name end
     if localNames[id] then return localNames[id] end
     if node.kind == "herb" and itemNames[id] then return itemNames[id] end
     return node.name
